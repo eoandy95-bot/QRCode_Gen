@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR 코드 생성기</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+
+        .container {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 2rem;
+            max-width: 28rem;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                padding: 2.5rem;
+            }
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: bold;
+            color: #1f2937;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        @media (min-width: 768px) {
+            h1 {
+                font-size: 2.25rem;
+            }
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            color: #374151;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-generate:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-generate:active {
+            transform: scale(0.98);
+        }
+
+        .btn-download {
+            background: #22c55e;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #16a34a;
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(34, 197, 94, 0.3);
+        }
+
+        .btn-download:active {
+            transform: scale(0.98);
+        }
+
+        .btn-download:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .info-text {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 2rem;
+            min-height: 16rem;
+            background: #f3f4f6;
+            border-radius: 0.75rem;
+            padding: 1.25rem;
+            border: 2px dashed #d1d5db;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #qrcode canvas {
+            border-radius: 0.5rem;
+        }
+
+        #qrcode img {
+            border-radius: 0.5rem;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            text-align: center;
+        }
+
+        .error-message.hidden {
+            display: none;
+        }
+
+        .success-message {
+            color: #16a34a;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .success-message.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 QR 코드 생성기</h1>
+        
+        <div class="input-group">
+            <label for="qrInput">생성할 텍스트 또는 URL 입력:</label>
+            <input 
+                type="text" 
+                id="qrInput" 
+                placeholder="예: https://example.com 또는 텍스트를 입력하세요"
+            >
+            <div class="error-message hidden"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-generate" onclick="generateQR()">생성</button>
+            <button class="btn-download" id="downloadBtn" onclick="downloadQR()" disabled>다운로드</button>
+        </div>
+
+        <div class="info-text">QR 코드가 생성되면 여기에 표시됩니다</div>
+
+        <div class="qr-container">
+            <div id="qrcode"></div>
+        </div>
+
+        <div class="success-message hidden"></div>
+    </div>
+
+    <script>
+        const qrInput = document.getElementById('qrInput');
+        const qrCodeContainer = document.getElementById('qrcode');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorMessage = document.querySelector('.error-message');
+        const successMessage = document.querySelector('.success-message');
+        const infoText = document.querySelector('.info-text');
+
+        let qrCodeInstance = null;
+
+        // 엔터 키로도 생성 가능
+        qrInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                generateQR();
+            }
+        });
+
+        function generateQR() {
+            const inputValue = qrInput.value.trim();
+
+            // 입력값 검증
+            if (!inputValue) {
+                showError('텍스트 또는 URL을 입력해주세요');
+                return;
+            }
+
+            if (inputValue.length > 2953) {
+                showError('입력값이 너무 깁니다 (최대 2953자)');
+                return;
+            }
+
+            clearError();
+
+            // 기존 QR 코드 제거
+            qrCodeContainer.innerHTML = '';
+
+            try {
+                // 새 QR 코드 생성
+                qrCodeInstance = new QRCode(qrCodeContainer, {
+                    text: inputValue,
+                    width: 250,
+                    height: 250,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                // 다운로드 버튼 활성화
+                downloadBtn.disabled = false;
+                infoText.textContent = 'QR 코드가 생성되었습니다!';
+                
+                // 약간의 지연 후 다운로드 버튼 활성화 (QR 코드 렌더링 완료 대기)
+                setTimeout(() => {
+                    downloadBtn.disabled = false;
+                }, 200);
+
+            } catch (error) {
+                showError('QR 코드 생성에 실패했습니다');
+                console.error('QR Code Error:', error);
+            }
+        }
+
+        function downloadQR() {
+            const canvas = qrCodeContainer.querySelector('canvas');
+            
+            if (!canvas) {
+                showError('다운로드할 QR 코드가 없습니다');
+                return;
+            }
+
+            try {
+                // Canvas를 이미지로 변환
+                const link = document.createElement('a');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `qrcode_${new Date().getTime()}.png`;
+                link.click();
+
+                showSuccess('QR 코드가 다운로드되었습니다!');
+            } catch (error) {
+                showError('다운로드에 실패했습니다');
+                console.error('Download Error:', error);
+            }
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.remove('hidden');
+            successMessage.classList.add('hidden');
+        }
+
+        function clearError() {
+            errorMessage.classList.add('hidden');
+            successMessage.classList.add('hidden');
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.classList.remove('hidden');
+            errorMessage.classList.add('hidden');
+            
+            // 3초 후 메시지 숨기기
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 3000);
+        }
+
+        // 페이지 로드 시 입력 필드에 포커스
+        window.addEventListener('load', () => {
+            qrInput.focus();
+        });
+    </script>
+</body>
+</html>
